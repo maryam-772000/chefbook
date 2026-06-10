@@ -28,7 +28,7 @@ Application web & mobile responsive de recettes, construite avec **HTML / CSS / 
 
 ```bash
 # Cloner le dépôt
-git clone https://github.com/votre-username/chefbook.git
+git clone https://github.com/maryam-772000/chefbook.git
 cd chefbook
 
 # Ouvrir directement dans le navigateur

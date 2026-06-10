@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChefBook — Recettes du monde</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --p:#7C3AED;--p2:#5B21B6;--pl:#EDE9FE;
+    --bg:#0D0D0D;--s:#141414;--s2:#1C1C1C;--s3:#252525;
+    --tx:#F0F0F0;--tx2:#888;--tx3:#444;
+    --brd:#222;--r:16px;
+  }
+  html,body{min-height:100%;background:var(--bg);color:var(--tx);font-family:'Nunito',sans-serif}
+
+  /* ── HEADER ── */
+  header{
+    position:sticky;top:0;z-index:100;
+    background:rgba(13,13,13,.95);
+    backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--brd);
+  }
+  .hdr-inner{
+    max-width:1100px;margin:0 auto;
+    padding:0 1.25rem;height:58px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .logo{
+    font-family:'Syne',sans-serif;font-size:1.3rem;
+    font-weight:800;color:var(--tx);letter-spacing:-.03em;
+    cursor:pointer;flex-shrink:0;text-decoration:none;
+  }
+  .logo em{color:var(--p);font-style:normal}
+  .back-btn{
+    display:none;align-items:center;gap:6px;
+    background:var(--s2);border:1px solid var(--brd);
+    border-radius:30px;padding:5px 14px;
+    font-size:.8rem;font-weight:700;color:#aaa;
+    cursor:pointer;white-space:nowrap;font-family:'Nunito',sans-serif;
+  }
+  .back-btn i{font-size:15px}
+  .back-btn:hover{border-color:var(--p);color:var(--pl)}
+  .search-pill{
+    flex:1;max-width:420px;margin-left:auto;
+    display:flex;align-items:center;gap:8px;
+    background:var(--s2);border:1px solid var(--brd);
+    border-radius:30px;padding:6px 14px;
+    transition:border-color .15s;
+  }
+  .search-pill:focus-within{border-color:var(--p)}
+  .search-pill i{color:var(--tx3);font-size:15px;flex-shrink:0}
+  .search-pill input{
+    border:none;background:transparent;outline:none;
+    font-family:'Nunito',sans-serif;font-size:.85rem;
+    color:var(--tx);width:100%;
+  }
+  .search-pill input::placeholder{color:var(--tx3)}
+  .search-pill button{
+    background:var(--p);border:none;border-radius:20px;
+    color:#fff;font-family:'Nunito',sans-serif;
+    font-size:.75rem;font-weight:700;padding:5px 12px;
+    cursor:pointer;flex-shrink:0;
+  }
+  .search-pill button:hover{background:var(--p2)}
+
+  /* ── MAIN ── */
+  main{
+    flex:1;max-width:1100px;margin:0 auto;
+    width:100%;padding:1.5rem 1.25rem 3rem;
+  }
+  .screen{display:none;animation:fade .25s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ── HERO ── */
+  .hero{
+    background:var(--p);border-radius:24px;
+    padding:2rem;margin-bottom:1.75rem;
+    position:relative;overflow:hidden;
+  }
+  .hero::before{
+    content:'';position:absolute;right:-40px;top:-40px;
+    width:220px;height:220px;border-radius:50%;
+    background:rgba(255,255,255,.06);
+  }
+  .hero::after{
+    content:'';position:absolute;right:70px;bottom:-50px;
+    width:130px;height:130px;border-radius:50%;
+    background:rgba(255,255,255,.04);
+  }
+  .hero-grid{
+    display:grid;grid-template-columns:1fr auto;
+    gap:1.25rem;align-items:center;position:relative;z-index:1;
+  }
+  .hero h1{
+    font-family:'Syne',sans-serif;
+    font-size:clamp(1.5rem,4vw,2.2rem);
+    font-weight:800;color:#fff;line-height:1.15;
+  }
+  .hero h1 em{color:#C4B5FD;font-style:normal}
+  .hero p{font-size:.85rem;color:rgba(255,255,255,.6);margin-top:.5rem}
+  .hero-stats{display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+  .stat-box{
+    background:rgba(255,255,255,.1);border-radius:12px;
+    padding:10px 20px;text-align:center;
+  }
+  .stat-box .n{
+    font-family:'Syne',sans-serif;font-size:1.9rem;
+    font-weight:800;color:#fff;line-height:1;
+  }
+  .stat-box .l{font-size:.7rem;color:rgba(255,255,255,.55);margin-top:2px}
+
+  /* ── SECTION HEADER ── */
+  .sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+  .sec-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:var(--tx);letter-spacing:-.01em}
+  .sec-badge{
+    font-size:.72rem;font-weight:700;padding:3px 10px;
+    border-radius:20px;background:var(--s2);
+    color:var(--tx2);border:1px solid var(--brd);
+  }
+
+  /* ── CATEGORY GRID ── */
+  .cat-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+    gap:10px;margin-bottom:2rem;
+  }
+  .cat-card{
+    background:var(--s);border:1px solid var(--brd);
+    border-radius:var(--r);overflow:hidden;cursor:pointer;
+    transition:all .2s;
+  }
+  .cat-card:hover{border-color:var(--p);transform:translateY(-2px)}
+  .cat-card img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+  .cat-card .cn{
+    padding:.6rem .75rem;font-size:.82rem;font-weight:700;
+    color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+
+  /* ── MEAL LIST ── */
+  .meal-grid{display:flex;flex-direction:column;gap:10px}
+  .m-card{
+    display:flex;align-items:center;gap:14px;
+    background:var(--s);border:1px solid var(--brd);
+    border-radius:var(--r);padding:.85rem;cursor:pointer;
+    transition:all .2s;
+  }
+  .m-card:hover{border-color:var(--p);background:var(--s2)}
+  .m-card img{width:72px;height:72px;border-radius:12px;object-fit:cover;flex-shrink:0}
+  .m-card .mb{flex:1;min-width:0}
+  .m-card .mb h3{font-size:.95rem;font-weight:700;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m-card .mb p{font-size:.75rem;color:var(--tx2);margin-top:3px}
+  .m-card .arr{
+    width:32px;height:32px;border-radius:50%;
+    background:var(--s3);display:flex;align-items:center;
+    justify-content:center;color:var(--p);flex-shrink:0;
+  }
+  .m-card .arr i{font-size:14px}
+
+  /* ── DETAIL ── */
+  .detail-grid{display:grid;grid-template-columns:320px 1fr;gap:2rem;align-items:start}
+  .d-img{width:100%;border-radius:20px;aspect-ratio:1;object-fit:cover;display:block}
+  .d-pills{display:flex;gap:6px;flex-wrap:wrap;margin:.85rem 0}
+  .pill{font-size:.7rem;font-weight:700;padding:4px 12px;border-radius:20px}
+  .pill-p{background:#2E1A5E;color:#C4B5FD}
+  .pill-pk{background:#3D1434;color:#F9A8D4}
+  .pill-g{background:var(--s2);color:var(--tx2);border:1px solid var(--brd)}
+  .d-title{
+    font-family:'Syne',sans-serif;font-size:1.7rem;
+    font-weight:800;color:var(--tx);line-height:1.15;margin-bottom:.75rem;
+  }
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--brd);margin-bottom:1rem}
+  .tab-btn{
+    padding:.7rem 1.25rem;font-family:'Nunito',sans-serif;
+    font-size:.82rem;font-weight:700;color:var(--tx2);
+    background:none;border:none;border-bottom:2px solid transparent;
+    margin-bottom:-1px;cursor:pointer;transition:all .15s;
+  }
+  .tab-btn.active{color:var(--p);border-bottom-color:var(--p)}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block}
+  .ing-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:.55rem 0;border-bottom:1px solid var(--brd);
+  }
+  .ing-row:last-child{border-bottom:none}
+  .ing-row .in{font-size:.87rem;font-weight:600;color:var(--tx)}
+  .ing-row .ms{font-size:.8rem;color:var(--tx2)}
+  .inst-step{display:flex;gap:10px;margin-bottom:.85rem}
+  .step-n{
+    width:24px;height:24px;border-radius:50%;
+    background:var(--p);color:#fff;font-size:.7rem;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;margin-top:2px;
+  }
+  .step-t{font-size:.85rem;color:var(--tx2);line-height:1.65}
+  .yt-btn{
+    display:inline-flex;align-items:center;gap:8px;
+    background:#1E0000;border:1px solid #6B0000;
+    border-radius:12px;padding:.6rem 1.1rem;color:#FF6B6B;
+    font-size:.82rem;font-weight:700;text-decoration:none;
+    cursor:pointer;margin-top:.75rem;transition:background .15s;
+    font-family:'Nunito',sans-serif;
+  }
+  .yt-btn:hover{background:#2A0000}
+  .yt-btn i{font-size:1rem}
+
+  /* ── SEARCH ── */
+  .sr-hdr{margin-bottom:1.25rem}
+  .sr-hdr h2{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--tx)}
+  .sr-hdr p{font-size:.78rem;color:var(--tx2);margin-top:4px}
+
+  /* ── STATES ── */
+  .ld{
+    display:flex;align-items:center;justify-content:center;
+    gap:10px;padding:3rem;color:var(--tx2);font-size:.875rem;
+  }
+  .sp{
+    width:20px;height:20px;border:2px solid var(--brd);
+    border-top-color:var(--p);border-radius:50%;
+    animation:spin .6s linear infinite;flex-shrink:0;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .empty{text-align:center;padding:3rem}
+  .empty i{font-size:2.5rem;color:var(--tx3);margin-bottom:.75rem;display:block}
+  .empty p{font-size:.9rem;color:var(--tx2)}
+  .empty small{font-size:.78rem;color:var(--tx3);display:block;margin-top:4px}
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:768px){
+    .detail-grid{grid-template-columns:1fr}
+    .d-img{aspect-ratio:16/9;border-radius:16px}
+    .hero-stats{flex-direction:row}
+    .stat-box{flex:1}
+    .hero{padding:1.5rem}
+  }
+  @media(max-width:520px){
+    .hdr-inner{height:52px;gap:8px}
+    .logo{font-size:1.1rem}
+    .search-pill{padding:5px 10px}
+    .hero{padding:1.1rem}
+    .hero h1{font-size:1.35rem}
+    .cat-grid{grid-template-columns:repeat(3,1fr);gap:7px}
+    .cat-card .cn{font-size:.75rem}
+    .m-card img{width:58px;height:58px}
+    main{padding:1rem .85rem 3rem}
+    .d-title{font-size:1.35rem}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-inner">
+    <a class="logo" href="#" onclick="goHome();return false;">Chef<em>Book</em></a>
+    <button class="back-btn" id="backBtn" onclick="goBack()">
+      <i class="ti ti-arrow-left" aria-hidden="true"></i>
+      <span id="backLabel">Retour</span>
+    </button>
+    <div class="search-pill">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input type="text" id="sInput" placeholder="Rechercher un plat… (ex: Chicken, Pasta)">
+      <button onclick="doSearch()">Go</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ACCUEIL -->
+  <div class="screen active" id="sc-home">
+    <div class="hero">
+      <div class="hero-grid">
+        <div>
+          <h1>Votre carnet de<br>recettes <em>digital</em></h1>
+          <p>Des centaines de plats du monde entier, accessibles partout</p>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box"><div class="n" id="statN">…</div><div class="l">catégories</div></div>
+          <div class="stat-box"><div class="n">300+</div><div class="l">recettes</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="sec-hdr">
+      <span class="sec-title">Explorer par catégorie</span>
+      <span class="sec-badge" id="catBadge">—</span>
+    </div>
+    <div class="cat-grid" id="catGrid">
+      <div class="ld" style="grid-column:1/-1"><div class="sp"></div>&nbsp;Chargement…</div>
+    </div>
+  </div>
+
+  <!-- LISTE DES PLATS -->
+  <div class="screen" id="sc-meals">
+    <div class="sec-hdr">
+      <span class="sec-title" id="mTitle">Plats</span>
+      <span class="sec-badge" id="mBadge">—</span>
+    </div>
+    <div class="meal-grid" id="mGrid">
+      <div class="ld"><div class="sp"></div>&nbsp;Chargement…</div>
+    </div>
+  </div>
+
+  <!-- DÉTAIL RECETTE -->
+  <div class="screen" id="sc-detail">
+    <div class="detail-grid" id="detailGrid">
+      <div class="ld"><div class="sp"></div></div>
+    </div>
+  </div>
+
+  <!-- RÉSULTATS RECHERCHE -->
+  <div class="screen" id="sc-search">
+    <div class="sr-hdr">
+      <h2 id="srTitle">Résultats</h2>
+      <p id="srSub"></p>
+    </div>
+    <div class="meal-grid" id="srGrid">
+      <div class="empty">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <p>Tapez un plat pour chercher</p>
+        <small>Ex: Chicken, Pasta, Beef, Salmon…</small>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  const BASE = 'https://www.themealdb.com/api/json/v1/1';
+  let navHistory = [];
+  let cur = 'home';
+
+  // ── Navigation ──
+  function show(id, push = true) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('sc-' + id).classList.add('active');
+    if (push && id !== cur) navHistory.push(cur);
+    cur = id;
+    const bb = document.getElementById('backBtn');
+    bb.style.display = navHistory.length ? 'flex' : 'none';
+    if (navHistory.length) {
+      const labels = { home: 'Accueil', meals: 'Catégories', search: 'Recherche', detail: 'Recettes' };
+      document.getElementById('backLabel').textContent = labels[navHistory[navHistory.length - 1]] || 'Retour';
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goBack() {
+    if (!navHistory.length) return;
+    const prev = navHistory.pop();
+    cur = prev;
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('sc-' + prev).classList.add('active');
+    const bb = document.getElementById('backBtn');
+    bb.style.display = navHistory.length ? 'flex' : 'none';
+    if (navHistory.length) {
+      const labels = { home: 'Accueil', meals: 'Catégories', search: 'Recherche', detail: 'Recettes' };
+      document.getElementById('backLabel').textContent = labels[navHistory[navHistory.length - 1]] || 'Retour';
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goHome() {
+    navHistory = [];
+    cur = 'home';
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('sc-home').classList.add('active');
+    document.getElementById('backBtn').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── Raccourci clavier recherche ──
+  document.getElementById('sInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doSearch();
+  });
+
+  // ── Composant carte repas ──
+  function mCard(m) {
+    return `<div class="m-card" onclick="loadMeal('${m.idMeal}')">
+      <img src="${m.strMealThumb}" alt="${m.strMeal}" loading="lazy">
+      <div class="mb">
+        <h3>${m.strMeal}</h3>
+        <p>${m.strArea || 'Cuisine internationale'}</p>
+      </div>
+      <div class="arr"><i class="ti ti-chevron-right" aria-hidden="true"></i></div>
+    </div>`;
+  }
+
+  // ── API 1 : Catégories ──
+  async function loadCategories() {
+    try {
+      const r = await fetch(`${BASE}/categories.php`);
+      const d = await r.json();
+      const cats = d.categories;
+      document.getElementById('statN').textContent = cats.length;
+      document.getElementById('catBadge').textContent = cats.length + ' catégories';
+      document.getElementById('catGrid').innerHTML = cats.map(c => `
+        <div class="cat-card" onclick="loadCategory('${c.strCategory}')">
+          <img src="${c.strCategoryThumb}" alt="${c.strCategory}" loading="lazy">
+          <div class="cn">${c.strCategory}</div>
+        </div>`).join('');
+    } catch (e) {
+      document.getElementById('catGrid').innerHTML =
+        '<div class="empty" style="grid-column:1/-1"><i class="ti ti-wifi-off" aria-hidden="true"></i><p>Erreur réseau</p><small>Vérifiez votre connexion internet</small></div>';
+    }
+  }
+
+  // ── API 2 : Filtrer par catégorie ──
+  async function loadCategory(cat) {
+    document.getElementById('mTitle').textContent = cat;
+    document.getElementById('mBadge').textContent = '…';
+    document.getElementById('mGrid').innerHTML = '<div class="ld"><div class="sp"></div>&nbsp;Chargement…</div>';
+    show('meals');
+    try {
+      const r = await fetch(`${BASE}/filter.php?c=${encodeURIComponent(cat)}`);
+      const d = await r.json();
+      document.getElementById('mBadge').textContent = d.meals.length + ' recettes';
+      document.getElementById('mGrid').innerHTML = d.meals.map(m => mCard(m)).join('');
+    } catch (e) {
+      document.getElementById('mGrid').innerHTML =
+        '<div class="empty"><i class="ti ti-wifi-off" aria-hidden="true"></i><p>Erreur de chargement</p></div>';
+    }
+  }
+
+  // ── API 3 : Détail d'un plat ──
+  async function loadMeal(id) {
+    document.getElementById('detailGrid').innerHTML =
+      '<div class="ld" style="grid-column:1/-1"><div class="sp"></div>&nbsp;Chargement de la recette…</div>';
+    show('detail');
+    try {
+      const r = await fetch(`${BASE}/lookup.php?i=${id}`);
+      const d = await r.json();
+      const m = d.meals[0];
+
+      // Pills
+      const pills = [];
+      if (m.strCategory) pills.push(`<span class="pill pill-p">${m.strCategory}</span>`);
+      if (m.strArea)     pills.push(`<span class="pill pill-pk">${m.strArea}</span>`);
+      if (m.strTags) m.strTags.split(',').slice(0, 3).forEach(t => {
+        if (t.trim()) pills.push(`<span class="pill pill-g">${t.trim()}</span>`);
+      });
+
+      // Ingrédients
+      let rows = '';
+      for (let i = 1; i <= 20; i++) {
+        const ig = m[`strIngredient${i}`];
+        const ms = m[`strMeasure${i}`];
+        if (ig && ig.trim()) {
+          rows += `<div class="ing-row">
+            <span class="in">${ig}</span>
+            <span class="ms">${ms || ''}</span>
+          </div>`;
+        }
+      }
+
+      // Instructions
+      const steps = (m.strInstructions || '')
+        .split(/\r?\n/)
+        .filter(s => s.trim().length > 0)
+        .slice(0, 20);
+      const stHtml = steps.map((s, i) =>
+        `<div class="inst-step">
+          <div class="step-n">${i + 1}</div>
+          <div class="step-t">${s}</div>
+        </div>`).join('');
+
+      // YouTube
+      const ytHtml = m.strYoutube
+        ? `<a class="yt-btn" href="${m.strYoutube}" target="_blank" rel="noopener">
+            <i class="ti ti-brand-youtube" aria-hidden="true"></i> Voir sur YouTube
+           </a>`
+        : '';
+
+      document.getElementById('detailGrid').innerHTML = `
+        <div>
+          <img class="d-img" src="${m.strMealThumb}" alt="${m.strMeal}">
+          <div class="d-pills">${pills.join('')}</div>
+          <p style="font-size:.72rem;color:var(--tx2)">Source : TheMealDB</p>
+        </div>
+        <div>
+          <div class="d-title">${m.strMeal}</div>
+          <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab(0)">Ingrédients</button>
+            <button class="tab-btn" onclick="switchTab(1)">Instructions</button>
+          </div>
+          <div class="tab-panel active" id="tp0">
+            ${rows || '<div class="empty"><p>Aucun ingrédient listé</p></div>'}
+          </div>
+          <div class="tab-panel" id="tp1">
+            ${stHtml}
+            ${ytHtml}
+          </div>
+        </div>`;
+    } catch (e) {
+      document.getElementById('detailGrid').innerHTML =
+        '<div class="empty"><i class="ti ti-alert-circle" aria-hidden="true"></i><p>Erreur de chargement</p></div>';
+    }
+  }
+
+  // ── Onglets détail ──
+  function switchTab(idx) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+  }
+
+  // ── API 4 : Recherche par nom ──
+  async function doSearch() {
+    const q = document.getElementById('sInput').value.trim();
+    if (!q) return;
+    document.getElementById('srTitle').textContent = `"${q}"`;
+    document.getElementById('srSub').textContent = 'Recherche en cours…';
+    document.getElementById('srGrid').innerHTML = '<div class="ld"><div class="sp"></div>&nbsp;Recherche…</div>';
+    show('search');
+    try {
+      const r = await fetch(`${BASE}/search.php?s=${encodeURIComponent(q)}`);
+      const d = await r.json();
+      if (!d.meals) {
+        document.getElementById('srSub').textContent = 'Aucun résultat — essayez en anglais';
+        document.getElementById('srGrid').innerHTML =
+          `<div class="empty">
+            <i class="ti ti-search-off" aria-hidden="true"></i>
+            <p>Aucun résultat pour "${q}"</p>
+            <small>Essayez : Chicken, Pasta, Beef, Salmon…</small>
+          </div>`;
+        return;
+      }
+      document.getElementById('srSub').textContent = `${d.meals.length} résultat(s) trouvé(s)`;
+      document.getElementById('srGrid').innerHTML = d.meals.map(m => mCard(m)).join('');
+    } catch (e) {
+      document.getElementById('srGrid').innerHTML =
+        '<div class="empty"><i class="ti ti-wifi-off" aria-hidden="true"></i><p>Erreur réseau</p></div>';
+    }
+  }
+
+  // ── Démarrage ──
+  loadCategories();
+</script>
+</body>
+</html>
